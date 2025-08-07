@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot Builder - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#10b981',
+                        accent: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="font-inter bg-slate-50 text-slate-800">
+
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-white shadow-lg border-r border-slate-200">
+            <div class="p-6 border-b border-slate-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-800">ChatBot Builder</h1>
+                        <p class="text-xs text-slate-500">v2.1.0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#dashboard" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-white" data-nav="dashboard">
+                            <i class="fas fa-chart-line w-5"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#rules" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="rules">
+                            <i class="fas fa-cogs w-5"></i>
+                            <span>Rule Management</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#training" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="training">
+                            <i class="fas fa-brain w-5"></i>
+                            <span>Training Data</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#languages" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="languages">
+                            <i class="fas fa-globe w-5"></i>
+                            <span>Languages</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#integration" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="integration">
+                            <i class="fas fa-code w-5"></i>
+                            <span>Integration</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="analytics">
+                            <i class="fas fa-chart-bar w-5"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" data-nav="settings">
+                            <i class="fas fa-cog w-5"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="absolute bottom-4 left-4 right-4">
+                <div class="bg-slate-100 rounded-lg p-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                            <span class="text-white text-sm font-medium">A</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium" data-bind="user.name">Admin User</p>
+                            <p class="text-xs text-slate-500">admin@company.com</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- @COMPONENT: Header -->
+            <header class="bg-white shadow-sm border-b border-slate-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800" data-bind="page.title">Dashboard</h2>
+                        <p class="text-slate-600" data-bind="page.subtitle">Manage your chatbot configuration and monitor performance</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <select class="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" data-bind="currentLanguage">
+                            <option value="en">English</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="zh">中文</option>
+                        </select>
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2" data-event="click:exportConfig">
+                            <i class="fas fa-download"></i>
+                            <span>Export Config</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <!-- @COMPONENT: ContentArea -->
+            <div class="flex-1 overflow-auto p-6">
+                
+                <!-- Dashboard Content -->
+                <div id="dashboard-content" class="content-section">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-slate-600 text-sm">Total Conversations</p>
+                                    <p class="text-3xl font-bold text-slate-800" data-bind="stats.totalConversations">12,456</p>
+                                </div>
+                                <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-comments text-primary text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4 text-sm">
+                                <i class="fas fa-arrow-up text-secondary mr-1"></i>
+                                <span class="text-secondary">12%</span>
+                                <span class="text-slate-500 ml-1">from last month</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-slate-600 text-sm">Active Rules</p>
+                                    <p class="text-3xl font-bold text-slate-800" data-bind="stats.activeRules">87</p>
+                                </div>
+                                <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-cogs text-secondary text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4 text-sm">
+                                <i class="fas fa-arrow-up text-secondary mr-1"></i>
+                                <span class="text-secondary">8%</span>
+                                <span class="text-slate-500 ml-1">new rules added</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-slate-600 text-sm">Success Rate</p>
+                                    <p class="text-3xl font-bold text-slate-800" data-bind="stats.successRate">94.2%</p>
+                                </div>
+                                <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-accent text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4 text-sm">
+                                <i class="fas fa-arrow-up text-secondary mr-1"></i>
+                                <span class="text-secondary">2.1%</span>
+                                <span class="text-slate-500 ml-1">improvement</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-slate-600 text-sm">Avg Response Time</p>
+                                    <p class="text-3xl font-bold text-slate-800" data-bind="stats.avgResponseTime">1.2s</p>
+                                </div>
+                                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-clock text-red-500 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4 text-sm">
+                                <i class="fas fa-arrow-down text-secondary mr-1"></i>
+                                <span class="text-secondary">0.3s</span>
+                                <span class="text-slate-500 ml-1">faster than last month</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity & Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold mb-4">Recent Conversations</h3>
+                            <div class="space-y-4">
+                                <!-- @MAP: recentConversations.map(conversation => ( -->
+                                <div class="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg" data-mock="true">
+                                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">U</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800">How do I reset my password?</p>
+                                        <p class="text-xs text-slate-500">2 minutes ago • English</p>
+                                    </div>
+                                    <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Resolved</span>
+                                </div>
+                                <div class="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg" data-mock="true">
+                                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">M</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800">Bagaimana cara menghubungi support?</p>
+                                        <p class="text-xs text-slate-500">5 minutes ago • Bahasa Melayu</p>
+                                    </div>
+                                    <span class="px-2 py-1 bg-accent text-white text-xs rounded-full">In Progress</span>
+                                </div>
+                                <div class="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg" data-mock="true">
+                                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+                                        <span class="text-white text-sm">李</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm text-slate-800">如何更新我的资料？</p>
+                                        <p class="text-xs text-slate-500">8 minutes ago • 中文</p>
+                                    </div>
+                                    <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Resolved</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center space-x-3 p-4 bg-primary/5 hover:bg-primary/10 rounded-lg transition-colors text-left" data-event="click:addNewRule">
+                                    <i class="fas fa-plus-circle text-primary"></i>
+                                    <div>
+                                        <p class="font-medium">Add New Rule</p>
+                                        <p class="text-sm text-slate-600">Create a new chatbot response rule</p>
+                                    </div>
+                                </button>
+                                <button class="w-full flex items-center space-x-3 p-4 bg-secondary/5 hover:bg-secondary/10 rounded-lg transition-colors text-left" data-event="click:importConfig">
+                                    <i class="fas fa-upload text-secondary"></i>
+                                    <div>
+                                        <p class="font-medium">Import Configuration</p>
+                                        <p class="text-sm text-slate-600">Upload existing chatbot rules</p>
+                                    </div>
+                                </button>
+                                <button class="w-full flex items-center space-x-3 p-4 bg-accent/5 hover:bg-accent/10 rounded-lg transition-colors text-left" data-event="click:testChatbot">
+                                    <i class="fas fa-play-circle text-accent"></i>
+                                    <div>
+                                        <p class="font-medium">Test Chatbot</p>
+                                        <p class="text-sm text-slate-600">Preview chatbot responses</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integration Content -->
+                <div id="integration-content" class="content-section hidden">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+                        <h3 class="text-2xl font-bold mb-6">Integration Instructions</h3>
+                        
+                        <div class="mb-8">
+                            <h4 class="text-lg font-semibold mb-4">Step 1: Include the ChatBot Script</h4>
+                            <p class="text-slate-600 mb-4">Add the following script tag to your website's HTML head section:</p>
+                            <div class="bg-slate-900 rounded-lg p-4 overflow-x-auto">
+                                <code class="text-green-400 text-sm">
+&lt;script src="https://cdn.chatbotbuilder.com/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  ChatBotWidget.init({
+    botId: '<span class="text-yellow-300" data-bind="user.botId">your-bot-id-here</span>',
+    position: 'bottom-right',
+    primaryColor: '#2563eb',
+    language: 'auto' // auto-detect or specify: 'en', 'ms', 'zh'
+  });
+&lt;/script&gt;
+                                </code>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <h4 class="text-lg font-semibold mb-4">Step 2: Configuration Options</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full border-collapse border border-slate-300">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-300 px-4 py-2 text-left">Option</th>
+                                            <th class="border border-slate-300 px-4 py-2 text-left">Type</th>
+                                            <th class="border border-slate-300 px-4 py-2 text-left">Description</th>
+                                            <th class="border border-slate-300 px-4 py-2 text-left">Default</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">botId</td>
+                                            <td class="border border-slate-300 px-4 py-2">string</td>
+                                            <td class="border border-slate-300 px-4 py-2">Your unique bot identifier</td>
+                                            <td class="border border-slate-300 px-4 py-2">required</td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">position</td>
+                                            <td class="border border-slate-300 px-4 py-2">string</td>
+                                            <td class="border border-slate-300 px-4 py-2">'bottom-right', 'bottom-left', 'top-right', 'top-left'</td>
+                                            <td class="border border-slate-300 px-4 py-2">'bottom-right'</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">primaryColor</td>
+                                            <td class="border border-slate-300 px-4 py-2">string</td>
+                                            <td class="border border-slate-300 px-4 py-2">Primary theme color (hex code)</td>
+                                            <td class="border border-slate-300 px-4 py-2">'#2563eb'</td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">language</td>
+                                            <td class="border border-slate-300 px-4 py-2">string</td>
+                                            <td class="border border-slate-300 px-4 py-2">'auto', 'en', 'ms', 'zh'</td>
+                                            <td class="border border-slate-300 px-4 py-2">'auto'</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">showTimestamp</td>
+                                            <td class="border border-slate-300 px-4 py-2">boolean</td>
+                                            <td class="border border-slate-300 px-4 py-2">Show message timestamps</td>
+                                            <td class="border border-slate-300 px-4 py-2">true</td>
+                                        </tr>
+                                        <tr class="bg-slate-50">
+                                            <td class="border border-slate-300 px-4 py-2 font-mono text-sm">enableTyping</td>
+                                            <td class="border border-slate-300 px-4 py-2">boolean</td>
+                                            <td class="border border-slate-300 px-4 py-2">Show typing indicator</td>
+                                            <td class="border border-slate-300 px-4 py-2">true</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <h4 class="text-lg font-semibold mb-4">Step 3: Advanced Integration (React)</h4>
+                            <p class="text-slate-600 mb-4">For React applications, use our React component:</p>
+                            <div class="bg-slate-900 rounded-lg p-4 overflow-x-auto mb-4">
+                                <code class="text-green-400 text-sm">
+npm install @chatbotbuilder/react
+                                </code>
+                            </div>
+                            <div class="bg-slate-900 rounded-lg p-4 overflow-x-auto">
+                                <code class="text-green-400 text-sm">
+import { ChatBotWidget } from '@chatbotbuilder/react';
+
+function App() {
+  return (
+    &lt;div&gt;
+      {/* Your app content */}
+      &lt;ChatBotWidget
+        botId="<span class="text-yellow-300" data-bind="user.botId">your-bot-id-here</span>"
+        position="bottom-right"
+        primaryColor="#2563eb"
+        language="auto"
+      /&gt;
+    &lt;/div&gt;
+  );
+}
+                                </code>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <h4 class="text-lg font-semibold mb-4">Step 4: Customization Examples</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="border border-slate-200 rounded-lg p-4">
+                                    <h5 class="font-medium mb-2">Custom Styling</h5>
+                                    <div class="bg-slate-900 rounded p-3">
+                                        <code class="text-green-400 text-xs">
+ChatBotWidget.init({
+  botId: 'your-bot-id',
+  customCSS: `
+    .chatbot-bubble {
+      background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    }
+  `
+});
+                                        </code>
+                                    </div>
+                                </div>
+                                <div class="border border-slate-200 rounded-lg p-4">
+                                    <h5 class="font-medium mb-2">Event Listeners</h5>
+                                    <div class="bg-slate-900 rounded p-3">
+                                        <code class="text-green-400 text-xs">
+ChatBotWidget.on('message', (data) => {
+  console.log('User message:', data.message);
+});
+
+ChatBotWidget.on('response', (data) => {
+  console.log('Bot response:', data.response);
+});
+                                        </code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                            <h4 class="text-lg font-semibold text-blue-800 mb-2">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                Pro Tips
+                            </h4>
+                            <ul class="text-blue-700 space-y-2">
+                                <li>• Test your integration on different devices and browsers</li>
+                                <li>• Use the language auto-detection for better user experience</li>
+                                <li>• Monitor the analytics dashboard for performance insights</li>
+                                <li>• Regularly update your chatbot rules based on user interactions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rule Management Content -->
+                <div id="rules-content" class="content-section hidden">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-2xl font-bold">Rule Management</h3>
+                            <div class="flex space-x-3">
+                                <button class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-green-600 transition-colors" data-event="click:addRule">
+                                    <i class="fas fa-plus mr-2"></i>Add Rule
+                                </button>
+                                <button class="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors" data-event="click:importRules">
+                                    <i class="fas fa-upload mr-2"></i>Import Rules
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters and Search -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Search Rules</label>
+                                <input type="text" placeholder="Search by keyword or trigger..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Language</label>
+                                <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <option value="">All Languages</option>
+                                    <option value="en">English</option>
+                                    <option value="ms">Bahasa Melayu</option>
+                                    <option value="zh">中文</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Status</label>
+                                <select class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <option value="">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="flex items-end">
+                                <button class="w-full px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:filterRules">
+                                    <i class="fas fa-search mr-2"></i>Filter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rules Table -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-slate-50 border-b border-slate-200">
+                                    <tr>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Trigger</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Response</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Language</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Status</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Usage</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-slate-700">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- @MAP: rules.map(rule => ( -->
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50" data-mock="true">
+                                        <td class="py-4 px-4">
+                                            <div>
+                                                <p class="font-medium text-slate-800">hello, hi, greetings</p>
+                                                <p class="text-sm text-slate-500">Greeting triggers</p>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <p class="text-slate-800">Hello! How can I help you today?</p>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">EN</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Active</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-slate-600">1,234 times</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex space-x-2">
+                                                <button class="text-primary hover:bg-primary/10 p-2 rounded" data-event="click:editRule">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:bg-red-50 p-2 rounded" data-event="click:deleteRule">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50" data-mock="true">
+                                        <td class="py-4 px-4">
+                                            <div>
+                                                <p class="font-medium text-slate-800">harga, price, berapa</p>
+                                                <p class="text-sm text-slate-500">Pricing inquiry</p>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <p class="text-slate-800">Sila rujuk halaman harga kami untuk maklumat terkini.</p>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">MS</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Active</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-slate-600">567 times</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex space-x-2">
+                                                <button class="text-primary hover:bg-primary/10 p-2 rounded" data-event="click:editRule">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:bg-red-50 p-2 rounded" data-event="click:deleteRule">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-slate-100 hover:bg-slate-50" data-mock="true">
+                                        <td class="py-4 px-4">
+                                            <div>
+                                                <p class="font-medium text-slate-800">联系, 客服, 帮助</p>
+                                                <p class="text-sm text-slate-500">Contact support</p>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <p class="text-slate-800">您可以通过邮件support@company.com联系我们的客服团队。</p>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">ZH</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2 py-1 bg-secondary text-white text-xs rounded-full">Active</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="text-slate-600">89 times</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <div class="flex space-x-2">
+                                                <button class="text-primary hover:bg-primary/10 p-2 rounded" data-event="click:editRule">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="text-red-500 hover:bg-red-50 p-2 rounded" data-event="click:deleteRule">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="flex items-center justify-between px-4 py-3 bg-slate-50 border-t">
+                            <div class="text-sm text-slate-600">
+                                Showing 1 to 10 of 87 rules
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-100" data-event="click:prevPage">Previous</button>
+                                <button class="px-3 py-1 bg-primary text-white rounded text-sm">1</button>
+                                <button class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-100" data-event="click:nextPage">2</button>
+                                <button class="px-3 py-1 border border-slate-300 rounded text-sm hover:bg-slate-100" data-event="click:nextPage">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- @END_COMPONENT: ContentArea -->
+
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: ChatBotWidget Preview -->
+    <div id="chatbot-widget" class="fixed bottom-6 right-6 z-50">
+        <!-- Chat Widget Trigger -->
+        <div id="chat-trigger" class="w-14 h-14 bg-primary rounded-full shadow-lg flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-all transform hover:scale-105">
+            <i class="fas fa-comments text-white text-xl"></i>
+            <div class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center">
+                <span class="text-white text-xs" data-bind="unreadCount">3</span>
+            </div>
+        </div>
+
+        <!-- Chat Window -->
+        <div id="chat-window" class="hidden absolute bottom-16 right-0 w-80 h-96 bg-white rounded-lg shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <!-- Chat Header -->
+            <div class="bg-primary text-white p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium">Customer Support</p>
+                        <p class="text-xs opacity-75">Usually replies instantly</p>
+                    </div>
+                </div>
+                <button id="close-chat" class="text-white/70 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="bg-slate-50 px-4 py-2 border-b border-slate-200">
+                <select class="text-xs border-0 bg-transparent text-slate-600 focus:outline-none" data-bind="chatLanguage">
+                    <option value="en">English</option>
+                    <option value="ms">Bahasa Melayu</option>
+                    <option value="zh">中文</option>
+                </select>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50">
+                <!-- Bot Message -->
+                <div class="flex items-start space-x-2">
+                    <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-xs"></i>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm max-w-xs">
+                        <p class="text-sm text-slate-800" data-mock="true">Hello! How can I help you today?</p>
+                        <p class="text-xs text-slate-500 mt-1">2:14 PM</p>
+                    </div>
+                </div>
+
+                <!-- User Message -->
+                <div class="flex items-start space-x-2 justify-end">
+                    <div class="bg-primary rounded-lg p-3 max-w-xs">
+                        <p class="text-sm text-white" data-mock="true">I need help with my account</p>
+                        <p class="text-xs text-blue-100 mt-1">2:15 PM</p>
+                    </div>
+                    <div class="w-6 h-6 bg-slate-400 rounded-full flex items-center justify-center flex-shrink-0">
+                        <span class="text-white text-xs">U</span>
+                    </div>
+                </div>
+
+                <!-- Bot Typing Indicator -->
+                <div class="flex items-start space-x-2" id="typing-indicator">
+                    <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-xs"></i>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm">
+                        <div class="flex space-x-1">
+                            <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse"></div>
+                            <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style="animation-delay: 0.1s;"></div>
+                            <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse" style="animation-delay: 0.2s;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-4 border-t border-slate-200 bg-white">
+                <div class="flex space-x-2">
+                    <input type="text" placeholder="Type your message..." class="flex-1 px-3 py-2 border border-slate-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" data-event="keypress:sendMessage">
+                    <button class="w-10 h-10 bg-primary rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors" data-event="click:sendMessage">
+                        <i class="fas fa-paper-plane text-white text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ChatBotWidget Preview -->
+
+    <script>
+        (function() {
+            // Navigation functionality
+            const navLinks = document.querySelectorAll('[data-nav]');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            function showSection(sectionId) {
+                contentSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                const targetSection = document.getElementById(sectionId + '-content');
+                if (targetSection) {
+                    targetSection.classList.remove('hidden');
+                }
+                
+                // Update header
+                const headers = {
+                    dashboard: { title: 'Dashboard', subtitle: 'Manage your chatbot configuration and monitor performance' },
+                    rules: { title: 'Rule Management', subtitle: 'Create and manage chatbot response rules' },
+                    training: { title: 'Training Data', subtitle: 'Improve your chatbot with training examples' },
+                    languages: { title: 'Language Settings', subtitle: 'Configure multi-language support' },
+                    integration: { title: 'Integration Guide', subtitle: 'Learn how to embed the chatbot into your website' },
+                    analytics: { title: 'Analytics', subtitle: 'Monitor chatbot performance and user interactions' },
+                    settings: { title: 'Settings', subtitle: 'Configure general chatbot settings' }
+                };
+                
+                const header = headers[sectionId];
+                if (header) {
+                    document.querySelector('[data-bind="page.title"]').textContent = header.title;
+                    document.querySelector('[data-bind="page.subtitle"]').textContent = header.subtitle;
+                }
+                
+                // Update active nav
+                navLinks.forEach(link => {
+                    if (link.dataset.nav === sectionId) {
+                        link.classList.add('bg-primary', 'text-white');
+                        link.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    } else {
+                        link.classList.remove('bg-primary', 'text-white');
+                        link.classList.add('text-slate-600', 'hover:bg-slate-100');
+                    }
+                });
+            }
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showSection(this.dataset.nav);
+                });
+            });
+            
+            // Chat widget functionality
+            const chatTrigger = document.getElementById('chat-trigger');
+            const chatWindow = document.getElementById('chat-window');
+            const closeChat = document.getElementById('close-chat');
+            
+            function toggleChat() {
+                chatWindow.classList.toggle('hidden');
+            }
+            
+            chatTrigger.addEventListener('click', toggleChat);
+            closeChat.addEventListener('click', toggleChat);
+            
+            // Initialize with dashboard
+            showSection('dashboard');
+            
+            // TODO: Implement business logic, API calls, or state management
+            // TODO: Add form validation and submission handlers
+            // TODO: Connect to actual chatbot API endpoints
+            // TODO: Implement real-time chat functionality
+            // TODO: Add file upload for configuration import/export
+            // TODO: Connect analytics to real data sources
+        })();
+    </script>
+
+</body>
+</html>
