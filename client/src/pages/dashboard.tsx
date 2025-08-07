@@ -19,6 +19,13 @@ export default function Dashboard() {
     queryKey: ["/api/analytics"],
   });
 
+  interface Analytics {
+    totalConversations: number;
+    activeRules: number;
+    successRate: number;
+    avgResponseTime: number;
+  }
+
   const { data: conversations, isLoading: conversationsLoading } = useQuery({
     queryKey: ["/api/conversations"],
     queryFn: async () => {
@@ -30,7 +37,7 @@ export default function Dashboard() {
   const stats = [
     {
       title: "Total Conversations",
-      value: analytics?.totalConversations || 0,
+      value: (analytics as Analytics)?.totalConversations || 0,
       icon: MessageCircle,
       change: "+12%",
       changeType: "positive" as const,
@@ -38,7 +45,7 @@ export default function Dashboard() {
     },
     {
       title: "Active Rules",
-      value: analytics?.activeRules || 0,
+      value: (analytics as Analytics)?.activeRules || 0,
       icon: Cog,
       change: "+8%",
       changeType: "positive" as const,
@@ -46,7 +53,7 @@ export default function Dashboard() {
     },
     {
       title: "Success Rate",
-      value: `${analytics?.successRate || 0}%`,
+      value: `${(analytics as Analytics)?.successRate || 0}%`,
       icon: TrendingUp,
       change: "+2.1%",
       changeType: "positive" as const,
@@ -54,7 +61,7 @@ export default function Dashboard() {
     },
     {
       title: "Avg Response Time",
-      value: `${analytics?.avgResponseTime || 0}s`,
+      value: `${(analytics as Analytics)?.avgResponseTime || 0}s`,
       icon: Clock,
       change: "-0.3s",
       changeType: "positive" as const,

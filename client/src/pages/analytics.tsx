@@ -16,6 +16,13 @@ import {
 } from "recharts";
 import Header from "@/components/header";
 
+interface Analytics {
+  totalConversations: number;
+  activeRules: number;
+  successRate: number;
+  avgResponseTime: number;
+}
+
 export default function Analytics() {
   const { data: analytics, isLoading } = useQuery({
     queryKey: ["/api/analytics"],
@@ -73,7 +80,7 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {isLoading ? "..." : analytics?.totalConversations || 0}
+                {isLoading ? "..." : (analytics as Analytics)?.totalConversations || 0}
               </div>
               <p className="text-xs text-muted-foreground">
                 +12% from last month
@@ -89,7 +96,7 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {isLoading ? "..." : `${analytics?.successRate || 0}%`}
+                {isLoading ? "..." : `${(analytics as Analytics)?.successRate || 0}%`}
               </div>
               <p className="text-xs text-muted-foreground">
                 +2.1% improvement
@@ -105,7 +112,7 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {isLoading ? "..." : `${analytics?.avgResponseTime || 0}s`}
+                {isLoading ? "..." : `${(analytics as Analytics)?.avgResponseTime || 0}s`}
               </div>
               <p className="text-xs text-muted-foreground">
                 -0.3s faster
@@ -121,7 +128,7 @@ export default function Analytics() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
-                {isLoading ? "..." : analytics?.activeRules || 0}
+                {isLoading ? "..." : (analytics as Analytics)?.activeRules || 0}
               </div>
               <p className="text-xs text-muted-foreground">
                 +8% new rules

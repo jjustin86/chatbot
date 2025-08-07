@@ -159,6 +159,8 @@ export class MemStorage implements IStorage {
     const newRule: ChatbotRule = {
       ...rule,
       id,
+      language: rule.language || "en",
+      isActive: rule.isActive ?? true,
       usageCount: 0,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -217,6 +219,13 @@ export class MemStorage implements IStorage {
     const newConfig: ChatbotConfig = {
       ...config,
       id,
+      language: config.language || "auto",
+      position: config.position || "bottom-right",
+      isActive: config.isActive ?? true,
+      primaryColor: config.primaryColor || "#2563eb",
+      showTimestamp: config.showTimestamp ?? true,
+      enableTyping: config.enableTyping ?? true,
+      welcomeMessage: config.welcomeMessage || "Hello! How can I help you today?",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -258,6 +267,8 @@ export class MemStorage implements IStorage {
     const newConversation: Conversation = {
       ...conversation,
       id,
+      language: conversation.language || "en",
+      resolved: conversation.resolved ?? false,
       createdAt: new Date(),
     };
     this.conversations.set(id, newConversation);
