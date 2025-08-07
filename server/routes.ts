@@ -1,7 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertChatbotRuleSchema, insertChatbotConfigSchema, insertConversationSchema } from "@shared/schema";
+import { 
+  insertChatbotRuleSchema, 
+  insertChatbotConfigSchema, 
+  insertConversationSchema,
+  insertLiveAgentSessionSchema,
+  insertLiveAgentMessageSchema
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -252,6 +258,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to import configuration" });
+    }
+  });
+
+  // Live Agent API
+  app.get("/api/live-agent/sessions", async (req, res) => {
+    try {
+      const { status } = req.query;
+      const sessions = await storage.getLiveAgentSessions(status as string);
+      res.json(sessions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch live agent sessions" });
+    }
+  });
+
+  app.post("/api/live-agent/sessions", async (req, res) => {
+    try {
+      const validatedSession = insertLiveAgentSessionSchema.parse(req.body);
+      const session = await storage.createLiveAgentSession(validatedSession);
+      res.status(201).json(session);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid session data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create live agent session" });
+    }
+  });
+
+  app.get("/api/live-agent/sessions/:sessionId", async (req, res) => {
+    try {
+      const session = await storage.getLiveAgentSession(req.params.sessionId);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      res.json(session);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch session" });
+    }
+  });
+
+  app.patch("/api/live-agent/sessions/:sessionId", async (req, res) => {
+    try {
+      const session = await storage.updateLiveAgentSession(req.params.sessionId, req.body);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      res.json(session);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update session" });
+    }
+  });
+
+  app.get("/api/live-agent/sessions/:sessionId/messages", async (req, res) => {
+    try {
+      const messages = await storage.getLiveAgentMessages(req.params.sessionId);
+      res.json(messages);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  app.post("/api/live-agent/sessions/:sessionId/messages", async (req, res) => {
+    try {
+      const messageData = {
+        ...req.body,
+        sessionId: req.params.sessionId,
+      };
+      const validatedMessage = insertLiveAgentMessageSchema.parse(messageData);
+      const message = await storage.addLiveAgentMessage(validatedMessage);
+      res.status(201).json(message);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid message data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to add message" });
+    }
+  });
+
+  // Auto-create rule from agent response
+  app.post("/api/live-agent/messages/:messageId/create-rule", async (req, res) => {
+    try {
+      const { userMessage, agentResponse, language = "en" } = req.body;
+      
+      if (!userMessage || !agentResponse) {
+        return res.status(400).json({ error: "User message and agent response are required" });
+      }
+
+      // Create a new rule from the agent's response
+      const newRule = await storage.createChatbotRule({
+        triggers: [userMessage.toLowerCase()],
+        response: agentResponse,
+        language,
+        isActive: true,
+      });
+
+      // Mark the message as having a rule created
+      await storage.markMessageRuleCreated(req.params.messageId);
+
+      res.status(201).json({
+        message: "Rule created successfully",
+        rule: newRule,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create rule from agent response" });
     }
   });
 

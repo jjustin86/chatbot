@@ -4,6 +4,8 @@
 
 ChatBot Builder is a full-stack web application for creating and managing intelligent chatbots. The system provides a comprehensive dashboard for configuring chatbot rules, managing conversations, and analyzing performance metrics. Built with a modern React frontend and Express.js backend, it supports multilingual chatbots (English, Malay, Chinese) with customizable appearance and behavior. The platform includes an embeddable widget system that can be integrated into any website, along with real-time analytics and conversation management capabilities.
 
+**NEW: Live Agent Feature** - The system now includes a live agent interface where human agents can answer questions that are not covered by existing rules. When an agent provides a response, the system can automatically convert that response into a new chatbot rule, enabling continuous learning and improvement of the chatbot's knowledge base.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -26,9 +28,10 @@ Preferred communication style: Simple, everyday language.
 
 ### Database Design
 - **ORM**: Drizzle ORM configured for PostgreSQL with type-safe database operations
-- **Schema**: Well-defined tables for users, chatbot rules, configurations, and conversations
+- **Schema**: Well-defined tables for users, chatbot rules, configurations, conversations, and live agent sessions
 - **Migration**: Drizzle Kit for database schema management and migrations
 - **Connection**: Neon Database serverless PostgreSQL for cloud hosting
+- **Live Agent Tables**: New tables for managing live agent sessions and messages with automatic rule creation capabilities
 
 ### Widget System
 - **Embeddable Widget**: Standalone JavaScript widget (`public/widget.js`) for easy website integration

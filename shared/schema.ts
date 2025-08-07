@@ -69,6 +69,37 @@ export const insertConversationSchema = createInsertSchema(conversations).omit({
   createdAt: true,
 });
 
+// Live Agent Schema
+export const liveAgentSessions = pgTable("live_agent_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  userId: varchar("user_id"),
+  agentId: varchar("agent_id"),
+  status: varchar("status").notNull().default("waiting"), // waiting, active, completed
+  language: varchar("language", { length: 5 }).notNull().default("en"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const liveAgentMessages = pgTable("live_agent_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => liveAgentSessions.id),
+  sender: varchar("sender").notNull(), // user, agent
+  message: text("message").notNull(),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  ruleCreated: boolean("rule_created").notNull().default(false),
+});
+
+export const insertLiveAgentSessionSchema = createInsertSchema(liveAgentSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertLiveAgentMessageSchema = createInsertSchema(liveAgentMessages).omit({
+  id: true,
+  timestamp: true,
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type ChatbotRule = typeof chatbotRules.$inferSelect;
@@ -77,3 +108,7 @@ export type ChatbotConfig = typeof chatbotConfigs.$inferSelect;
 export type InsertChatbotConfig = z.infer<typeof insertChatbotConfigSchema>;
 export type Conversation = typeof conversations.$inferSelect;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type LiveAgentSession = typeof liveAgentSessions.$inferSelect;
+export type InsertLiveAgentSession = z.infer<typeof insertLiveAgentSessionSchema>;
+export type LiveAgentMessage = typeof liveAgentMessages.$inferSelect;
+export type InsertLiveAgentMessage = z.infer<typeof insertLiveAgentMessageSchema>;

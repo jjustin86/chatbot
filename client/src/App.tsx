@@ -8,6 +8,7 @@ import Rules from "@/pages/rules";
 import Integration from "@/pages/integration";
 import Analytics from "@/pages/analytics";
 import Settings from "@/pages/settings";
+import LiveAgent from "@/pages/live-agent";
 import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/sidebar";
 import Header from "@/components/header";
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/integration" component={Integration} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/settings" component={Settings} />
+      <Route path="/live-agent" component={LiveAgent} />
       <Route component={NotFound} />
     </Switch>
   );

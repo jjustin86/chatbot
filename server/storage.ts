@@ -6,7 +6,11 @@ import {
   type ChatbotConfig,
   type InsertChatbotConfig,
   type Conversation,
-  type InsertConversation
+  type InsertConversation,
+  type LiveAgentSession,
+  type InsertLiveAgentSession,
+  type LiveAgentMessage,
+  type InsertLiveAgentMessage
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -44,6 +48,16 @@ export interface IStorage {
     successRate: number;
     avgResponseTime: number;
   }>;
+
+  // Live Agent methods
+  getLiveAgentSessions(status?: string): Promise<LiveAgentSession[]>;
+  getLiveAgentSession(sessionId: string): Promise<LiveAgentSession | undefined>;
+  createLiveAgentSession(session: InsertLiveAgentSession): Promise<LiveAgentSession>;
+  updateLiveAgentSession(sessionId: string, updates: Partial<LiveAgentSession>): Promise<LiveAgentSession | undefined>;
+  
+  getLiveAgentMessages(sessionId: string): Promise<LiveAgentMessage[]>;
+  addLiveAgentMessage(message: InsertLiveAgentMessage): Promise<LiveAgentMessage>;
+  markMessageRuleCreated(messageId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -51,12 +65,16 @@ export class MemStorage implements IStorage {
   private chatbotRules: Map<string, ChatbotRule>;
   private chatbotConfigs: Map<string, ChatbotConfig>;
   private conversations: Map<string, Conversation>;
+  private liveAgentSessions: Map<string, LiveAgentSession>;
+  private liveAgentMessages: Map<string, LiveAgentMessage>;
 
   constructor() {
     this.users = new Map();
     this.chatbotRules = new Map();
     this.chatbotConfigs = new Map();
     this.conversations = new Map();
+    this.liveAgentSessions = new Map();
+    this.liveAgentMessages = new Map();
     
     // Initialize with some sample data
     this.initializeSampleData();
@@ -302,6 +320,71 @@ export class MemStorage implements IStorage {
       successRate: Math.round(successRate * 10) / 10,
       avgResponseTime: 1.2, // Simulated average response time
     };
+  }
+
+  // Live Agent methods
+  async getLiveAgentSessions(status?: string): Promise<LiveAgentSession[]> {
+    let sessions = Array.from(this.liveAgentSessions.values());
+    if (status) {
+      sessions = sessions.filter(session => session.status === status);
+    }
+    return sessions.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getLiveAgentSession(sessionId: string): Promise<LiveAgentSession | undefined> {
+    return this.liveAgentSessions.get(sessionId);
+  }
+
+  async createLiveAgentSession(session: InsertLiveAgentSession): Promise<LiveAgentSession> {
+    const id = randomUUID();
+    const newSession: LiveAgentSession = {
+      ...session,
+      id,
+      language: session.language || "en",
+      status: session.status || "waiting",
+      userId: session.userId || null,
+      agentId: session.agentId || null,
+      createdAt: new Date(),
+      completedAt: null,
+    };
+    this.liveAgentSessions.set(id, newSession);
+    return newSession;
+  }
+
+  async updateLiveAgentSession(sessionId: string, updates: Partial<LiveAgentSession>): Promise<LiveAgentSession | undefined> {
+    const session = this.liveAgentSessions.get(sessionId);
+    if (!session) return undefined;
+
+    const updatedSession = { ...session, ...updates };
+    this.liveAgentSessions.set(sessionId, updatedSession);
+    return updatedSession;
+  }
+
+  async getLiveAgentMessages(sessionId: string): Promise<LiveAgentMessage[]> {
+    return Array.from(this.liveAgentMessages.values())
+      .filter(message => message.sessionId === sessionId)
+      .sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+  }
+
+  async addLiveAgentMessage(message: InsertLiveAgentMessage): Promise<LiveAgentMessage> {
+    const id = randomUUID();
+    const newMessage: LiveAgentMessage = {
+      ...message,
+      id,
+      ruleCreated: message.ruleCreated || false,
+      timestamp: new Date(),
+    };
+    this.liveAgentMessages.set(id, newMessage);
+    return newMessage;
+  }
+
+  async markMessageRuleCreated(messageId: string): Promise<boolean> {
+    const message = this.liveAgentMessages.get(messageId);
+    if (!message) return false;
+
+    message.ruleCreated = true;
+    this.liveAgentMessages.set(messageId, message);
+    return true;
   }
 }
 

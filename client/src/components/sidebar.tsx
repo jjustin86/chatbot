@@ -6,14 +6,15 @@ import {
   Globe, 
   Bot, 
   LayoutDashboard,
-  Settings
+  Settings,
+  Users
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Rule Management", href: "/rules", icon: Cog },
-  { name: "Languages", href: "/languages", icon: Globe },
+  { name: "Live Agent", href: "/live-agent", icon: Users },
   { name: "Integration", href: "/integration", icon: Code },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },
