@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { ChatbotRule } from "@shared/schema";
 
 export default function Rules() {
+  console.log("Rules component loading");
   const [searchTerm, setSearchTerm] = useState("");
   const [languageFilter, setLanguageFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -28,7 +29,7 @@ export default function Rules() {
   const [editingRule, setEditingRule] = useState<ChatbotRule | null>(null);
   const { toast } = useToast();
 
-  const { data: rules, isLoading } = useQuery<ChatbotRule[]>({
+  const { data: rules, isLoading, error } = useQuery<ChatbotRule[]>({
     queryKey: ["/api/rules"],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -39,6 +40,38 @@ export default function Rules() {
       return response.json();
     },
   });
+
+  console.log("Rules query state:", { rules, isLoading, error, rulesCount: rules?.length });
+
+  if (isLoading) {
+    console.log("Rules page is loading...");
+    return (
+      <>
+        <Header 
+          title="Rule Management" 
+          subtitle="Create and manage chatbot response rules"
+        />
+        <div className="flex items-center justify-center h-64">
+          <div className="text-lg">Loading rules...</div>
+        </div>
+      </>
+    );
+  }
+
+  if (error) {
+    console.error("Rules page error:", error);
+    return (
+      <>
+        <Header 
+          title="Rule Management" 
+          subtitle="Create and manage chatbot response rules"
+        />
+        <div className="flex items-center justify-center h-64">
+          <div className="text-lg text-red-600">Error loading rules</div>
+        </div>
+      </>
+    );
+  }
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
