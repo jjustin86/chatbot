@@ -22,8 +22,8 @@ import type { ChatbotRule } from "@shared/schema";
 
 export default function Rules() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [languageFilter, setLanguageFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [languageFilter, setLanguageFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<ChatbotRule | null>(null);
   const { toast } = useToast();
@@ -32,8 +32,8 @@ export default function Rules() {
     queryKey: ["/api/rules"],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (languageFilter) params.append("language", languageFilter);
-      if (statusFilter) params.append("isActive", statusFilter);
+      if (languageFilter && languageFilter !== "all") params.append("language", languageFilter);
+      if (statusFilter && statusFilter !== "all") params.append("isActive", statusFilter);
       
       const response = await fetch(`/api/rules?${params}`);
       return response.json();
@@ -170,7 +170,7 @@ export default function Rules() {
                     <SelectValue placeholder="All Languages" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Languages</SelectItem>
+                    <SelectItem value="all">All Languages</SelectItem>
                     <SelectItem value="en">English</SelectItem>
                     <SelectItem value="ms">Bahasa Melayu</SelectItem>
                     <SelectItem value="zh">中文</SelectItem>
@@ -184,7 +184,7 @@ export default function Rules() {
                     <SelectValue placeholder="All Status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Status</SelectItem>
+                    <SelectItem value="all">All Status</SelectItem>
                     <SelectItem value="true">Active</SelectItem>
                     <SelectItem value="false">Inactive</SelectItem>
                   </SelectContent>
